@@ -1,0 +1,26 @@
+# Copy to projects/<name>.toml and edit. Real configs are git-ignored on purpose.
+
+[database]
+image = "mariadb:10.11"              # match your live server's version
+name = "shop_production"
+user = "fixbench_ro"                 # use an account with SELECT only
+secret = "fixbench/shop/prod-db"     # macOS Keychain service name, never the password
+identity_columns = ["users.email", "users.full_name"]   # real values the leak scan looks for
+
+[database.access]
+type = "cloudflared"
+hostname = "db.example.com"
+
+[data]
+# Structure is copied, rows never leave production.
+skip_rows = ["api_keys", "sessions"]
+
+# Every text column in every other table needs a rule here or under data.keep.
+# null: remove | shape: letters become x | json_text: same, inside JSON | hash: keep equality only
+# path: strip query strings and tokens | template: fixed text with the row id
+[data.mask]
+users = { email = "template:user{id}@example.test", full_name = "template:User {id}", password_hash = "null" }
+orders = { delivery_note = "shape", metadata = "json_text", payment_ref = "hash" }
+
+[data.keep]
+orders = ["status", "currency"]

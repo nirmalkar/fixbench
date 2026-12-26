@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.fixbench/
+.env*
+*.sql
+*.dump
+.DS_Store
+
+# Real project configs describe private systems (hosts, logins, schema). Only the example is shared.
+/projects/*
+!/projects/example.toml
